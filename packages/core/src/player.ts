@@ -8,7 +8,7 @@
  * thresholds, crossfade triggering, resume — in one tested place.
  */
 import { createStore, type Mutate, type StoreApi } from 'zustand/vanilla';
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { createJSONStorage, persist, type PersistStorage, type StateStorage } from 'zustand/middleware';
 import type { EqualizerSettings, PlaybackContext, PlaybackStatus, QueueItem, RepeatMode, Song } from '@sonora/types';
 import { clamp } from '@sonora/utils';
 import {
@@ -145,7 +145,38 @@ export function scrobbleThreshold(duration: number): number {
   return Math.min(duration / 2, 240);
 }
 
-export type PlayerStore = Mutate<StoreApi<PlayerState>, [['zustand/persist', unknown]]>;
+type SavedPlayer = Pick<PlayerState, 'queue' | 'repeat' | 'context' | 'position' | 'duration' | 'volume' | 'muted'>;
+
+/** While a song plays, its position is saved this often (seconds). */
+const SAVE_POSITION_EVERY = 5;
+
+/**
+ * The engine reports the position several times a second; saving the whole queue
+ * each time kept phones busy. Position alone is saved every few seconds,
+ * anything else (queue, volume, …) right away.
+ */
+function playerStorage(storage: StateStorage): PersistStorage<SavedPlayer> {
+  const json = createJSONStorage<SavedPlayer>(() => storage)!;
+  let saved: SavedPlayer | null = null;
+  return {
+    ...json,
+    setItem(name, value) {
+      const next = value.state;
+      const same =
+        saved &&
+        saved.queue === next.queue &&
+        saved.repeat === next.repeat &&
+        saved.context === next.context &&
+        saved.volume === next.volume &&
+        saved.muted === next.muted;
+      if (same && Math.abs(next.position - saved!.position) < SAVE_POSITION_EVERY) return;
+      saved = next;
+      return json.setItem(name, { ...value, state: { ...next, queue: persistableQueue(next.queue) } });
+    },
+  };
+}
+
+export type PlayerStore = Mutate<StoreApi<PlayerState>, [['zustand/persist', SavedPlayer]]>;
 
 export function createPlayerStore(deps: PlayerDeps): PlayerStore {
   // Per-entry bookkeeping that should not be persisted or cause re-renders.
@@ -186,7 +217,8 @@ export function createPlayerStore(deps: PlayerDeps): PlayerStore {
         .resolveSource(item.song)
         .then((src) => {
           if (token !== loadToken) return; // a newer load superseded this one
-          eng.load(src, { autoplay, startAt, song: item.song, crossfade });
+          // paused while the address was being looked up: load, but don't start
+          eng.load(src, { autoplay: autoplay && get().status !== 'paused', startAt, song: item.song, crossfade });
         })
         .catch((err: unknown) => {
           if (token !== loadToken) return;
@@ -487,10 +519,10 @@ export function createPlayerStore(deps: PlayerDeps): PlayerStore {
     persist(initializer, {
       name: deps.storageKey ?? 'sonora.player',
       version: 1,
-      storage: createJSONStorage(() => storage),
+      storage: playerStorage(storage),
       skipHydration: true,
       partialize: (s) => ({
-        queue: persistableQueue(s.queue),
+        queue: s.queue,
         repeat: s.repeat,
         context: s.context,
         position: s.position,

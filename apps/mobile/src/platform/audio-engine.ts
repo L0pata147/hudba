@@ -12,6 +12,9 @@ function safely(what: string, fn: () => void) {
   }
 }
 
+/** Attempts to continue after a playback error before it is shown. */
+const MAX_RETRIES = 2;
+
 /**
  * expo-audio engine (AVPlayer on iOS, ExoPlayer/Media3 on Android).
  * Supports background playback and lock-screen / notification controls.
@@ -30,6 +33,10 @@ export class ExpoAudioEngine implements AudioEngine {
   private loaded = false;
   private endedFor: string | null = null;
   private src: string | null = null;
+  private position = 0;
+  private live = false;
+  private retries = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private sampleSub: { remove(): void } | null = null;
   private metadata: AudioMetadata | null = null;
   private lockScreen = false;
@@ -42,6 +49,8 @@ export class ExpoAudioEngine implements AudioEngine {
 
   private onStatus(s: AudioStatus) {
     if (!this.src) return;
+    if (s.error) return this.onError(s.error);
+    if (this.retryTimer) return;
     if (s.isLoaded && !this.loaded) {
       this.loaded = true;
       if (this.pendingSeek != null) {
@@ -52,6 +61,10 @@ export class ExpoAudioEngine implements AudioEngine {
       if (this.wantPlay) safely('play', () => this.player.play());
     }
     if (s.playing && !this.lockScreen && this.metadata) this.activateLockScreen();
+    if (s.playing && !s.isBuffering && s.currentTime > 0) {
+      this.position = s.currentTime;
+      this.retries = 0;
+    }
     if (s.didJustFinish) {
       if (this.endedFor !== this.src) {
         this.endedFor = this.src;
@@ -68,12 +81,49 @@ export class ExpoAudioEngine implements AudioEngine {
     this.listener.onTime(s.currentTime, s.duration || 0, s.currentTime);
   }
 
+  /**
+   * The native player stops on an error and only says so here. A dropped connection
+   * (Wi-Fi to mobile data, a tunnel) is tried again from the same place; if that
+   * doesn't help, the player shows the error instead of loading forever.
+   */
+  private onError(message: string) {
+    const src = this.src;
+    if (!src || this.retryTimer) return;
+    if (this.wantPlay && this.retries < MAX_RETRIES) {
+      this.retries++;
+      this.listener.onStatus('buffering');
+      this.retryTimer = setTimeout(() => {
+        this.retryTimer = null;
+        if (this.src !== src) return;
+        this.loaded = false;
+        this.lastPlaying = false;
+        this.pendingSeek = this.pendingSeek ?? (!this.live && this.position > 0 ? this.position : null);
+        safely('replace', () => this.player.replace({ uri: src }));
+        if (this.wantPlay) safely('play', () => this.player.play());
+        else this.listener.onStatus('paused');
+      }, 1500 * this.retries);
+      return;
+    }
+    this.lastPlaying = false;
+    this.wantPlay = false;
+    this.listener.onStatus('error', message);
+  }
+
+  private clearRetry() {
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    this.retries = 0;
+  }
+
   setListener(listener: AudioEngineListener): void {
     this.listener = listener;
   }
 
   load(src: string, opts: LoadOptions): void {
+    this.clearRetry();
     this.src = src;
+    this.position = opts.startAt ?? 0;
+    this.live = Boolean(opts.song.liveStreamUrl);
     this.loaded = false;
     this.endedFor = null;
     this.lastPlaying = false;
@@ -103,6 +153,7 @@ export class ExpoAudioEngine implements AudioEngine {
 
   pause(): void {
     this.wantPlay = false;
+    if (this.retryTimer) this.listener.onStatus('paused');
     safely('pause', () => this.player.pause());
   }
 
@@ -141,6 +192,7 @@ export class ExpoAudioEngine implements AudioEngine {
   }
 
   stop(): void {
+    this.clearRetry();
     this.wantPlay = false;
     this.src = null;
     safely('pause', () => this.player.pause());

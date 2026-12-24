@@ -8,6 +8,7 @@ import { FavoriteToggle } from '../../src/components/FavoriteToggle';
 import { BackButton, TopInset } from '../../src/components/Screen';
 import { ErrorState, RowsSkeleton, T } from '../../src/components/ui';
 import { playCollection, useCollectionSheet, useSongSheet } from '../../src/actions';
+import { PlayerDock } from '../../src/components/MiniPlayer';
 
 export default function ArtistScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -50,6 +51,7 @@ export default function ArtistScreen() {
           <Shelf title="Discography" items={albums} keyOf={(x) => x.id} render={(x) => <AlbumCard album={x} />} />
         </View>
       </ScrollView>
+      <PlayerDock />
     </View>
   );
 }

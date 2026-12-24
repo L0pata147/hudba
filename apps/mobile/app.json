@@ -30,7 +30,8 @@
       "expo-secure-store",
       ["expo-audio", { "enableBackgroundPlayback": true }],
       ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }],
-      "./plugins/with-crash-log"
+      "./plugins/with-crash-log",
+      "./plugins/with-storage-size"
     ],
     "experiments": { "typedRoutes": false }
   }

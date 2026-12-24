@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { AccentColor, Preferences, StreamQuality, ThemeMode } from '@sonora/types';
 import { SKINS, accents } from '@sonora/ui';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -11,6 +10,8 @@ import { BackButton, TopInset } from '../src/components/Screen';
 import { Button, T } from '../src/components/ui';
 import { useTheme } from '../src/theme';
 import { useUpdater } from '../src/platform/updater';
+import { asyncStorage } from '../src/platform/storage';
+import { PlayerDock } from '../src/components/MiniPlayer';
 
 const set = <K extends keyof Preferences>(k: K, v: Preferences[K]) => preferencesStore.getState().set(k, v);
 
@@ -139,7 +140,7 @@ export default function Settings() {
             variant="secondary"
             onPress={() => {
               qc.clear();
-              void AsyncStorage.removeItem('sonora.query-cache').then(() => toast.success('Cache cleared'));
+              void Promise.resolve(asyncStorage.removeItem('sonora.query-cache')).then(() => toast.success('Cache cleared'));
             }}
           />
         </Section>
@@ -159,6 +160,7 @@ export default function Settings() {
           <Row label="Licenses" detail="React Native, Expo, TanStack Query, Zustand, Lucide (ISC), FlashList (MIT)" />
         </Section>
       </ScrollView>
+      <PlayerDock />
     </View>
   );
 }

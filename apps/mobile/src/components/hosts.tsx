@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CheckCircle2, AlertCircle, Info, Plus } from 'lucide-react-native';
 import { toastStore, usePlaylistMutations, usePlaylists, useSession, useToasts } from '@sonora/core';
@@ -14,7 +14,7 @@ function SheetFrame({ visible, onClose, children, label }: { visible: boolean; o
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <Pressable style={{ flex: 1, backgroundColor: t.overlay }} onPress={onClose} accessibilityLabel="Close" />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView behavior="padding">
         <View accessibilityViewIsModal accessibilityLabel={label} style={{ backgroundColor: t.bgElevated, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 10, paddingBottom: insets.bottom + 12, maxHeight: 620 }}>
           <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: t.surfaceActive, marginBottom: 12 }} />
           {children}
@@ -32,7 +32,7 @@ export function ActionSheetHost() {
       {sheet ? (
         <>
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', paddingHorizontal: 20, paddingBottom: 14, borderBottomWidth: 1, borderColor: t.border }}>
-            <Artwork coverArtId={sheet.coverArtId} size={96} style={{ width: 48, height: 48, borderRadius: 6 }} />
+            {sheet.coverArtId ? <Artwork coverArtId={sheet.coverArtId} size={96} style={{ width: 48, height: 48, borderRadius: 6 }} /> : null}
             <View style={{ flex: 1 }}>
               <T numberOfLines={1} style={{ fontWeight: '700' }}>{sheet.title}</T>
               {sheet.subtitle ? <T variant="caption" dim={1} numberOfLines={1}>{sheet.subtitle}</T> : null}

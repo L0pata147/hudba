@@ -6,9 +6,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createQueryClient, restoreQueueFromServer, useSession } from '@sonora/core';
 import { initPlatform } from '../src/platform';
+import { asyncStorage } from '../src/platform/storage';
 import { useTheme } from '../src/theme';
 import { ActionSheetHost, AddToPlaylistHost, PromptHost } from '../src/components/hosts';
 import LoginScreen from '../src/screens/Login';
@@ -19,7 +19,7 @@ import { installJsCrashHandler, useCrashReport } from '../src/platform/crash-log
 installJsCrashHandler();
 
 const queryClient = createQueryClient();
-const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'sonora.query-cache', throttleTime: 2000 });
+const persister = createAsyncStoragePersister({ storage: asyncStorage, key: 'sonora.query-cache', throttleTime: 2000 });
 const PERSISTED = new Set(['albums', 'album', 'artists', 'artist', 'playlists', 'playlist', 'starred', 'genres']);
 
 function Root() {

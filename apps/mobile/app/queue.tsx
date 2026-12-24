@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, X } from 'lucide-react-native';
 import type { QueueItem } from '@sonora/types';
 import { playerStore, usePlayerShallow } from '@sonora/core';
 import { Artwork, Button, EmptyState, T } from '../src/components/ui';
+import { ToastHost } from '../src/components/hosts';
 import { useTheme } from '../src/theme';
 
 export default function Queue() {
@@ -24,7 +25,7 @@ export default function Queue() {
         accessibilityLabel={`${item.song.title}${current ? ', now playing' : ''}`}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8 }}
       >
-        <Artwork coverArtId={item.song.coverArtId} size={96} style={{ width: 44, height: 44, borderRadius: 6 }} />
+        <Artwork coverArtId={item.song.coverArtId} kind={item.song.liveStreamUrl ? 'radio' : 'song'} size={96} style={{ width: 44, height: 44, borderRadius: 6 }} />
         <View style={{ flex: 1 }}>
           <T numberOfLines={1} style={{ fontWeight: '600', color: current ? t.accent : t.textPrimary }}>{item.song.title}</T>
           <T variant="caption" dim={1} numberOfLines={1}>{item.song.artist}</T>
@@ -66,6 +67,7 @@ export default function Queue() {
           <Button title="Clear upcoming" variant="secondary" onPress={() => playerStore.getState().clearQueue()} />
         </View>
       ) : null}
+      <ToastHost bottom={insets.bottom + 80} />
     </View>
   );
 }

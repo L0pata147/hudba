@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, RowsSkeleton } from '../../src/components/ui';
 import { useCollectionSheet, useSongSheet } from '../../src/actions';
 import { useSheet } from '../../src/sheet-store';
 import { useTheme } from '../../src/theme';
+import { PlayerDock } from '../../src/components/MiniPlayer';
 
 export default function PlaylistScreen() {
   const t = useTheme();
@@ -79,6 +80,7 @@ export default function PlaylistScreen() {
         renderItem={({ item, index }) => <TrackRow song={item} onPress={() => playerStore.getState().playSongs(p.songs, index, { context })} onMore={() => songMenu(index)} />}
         contentContainerStyle={{ paddingBottom: 32 }}
       />
+      <PlayerDock />
     </View>
   );
 }

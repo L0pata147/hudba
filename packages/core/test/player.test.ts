@@ -230,6 +230,28 @@ describe('player store', () => {
     expect(c.engine.loads.at(-1)?.opts.crossfade).toBe(5);
   });
 
+  it('saves the position every few seconds, not on every update', async () => {
+    const storage = createMemoryStorage();
+    const save = vi.spyOn(storage, 'setItem');
+    const a = setup({ storage });
+    a.store.getState().playSongs(songs(3), 0);
+    await flush();
+    a.store.getState().handleEngineStatus('playing');
+    save.mockClear();
+    for (let t = 0; t <= 60; t += 0.25) a.store.getState().handleEngineTime(t, 200, 200);
+    expect(save.mock.calls.length).toBeLessThanOrEqual(12);
+    a.store.getState().addToQueue(songs(1));
+    expect(JSON.parse(String(await storage.getItem('sonora.player'))).state.queue.items).toHaveLength(4);
+  });
+
+  it('stays paused when paused before the song address is known', async () => {
+    const a = setup();
+    a.store.getState().playSongs(songs(2), 0);
+    a.store.getState().pause();
+    await flush();
+    expect(a.engine.loads.at(-1)?.opts.autoplay).toBe(false);
+  });
+
   it('persists queue and position, and resumes paused', async () => {
     const storage = createMemoryStorage();
     const a = setup({ storage });

@@ -1,11 +1,13 @@
 import { View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { Pause, Play } from 'lucide-react-native';
 import { playerStore, useCurrentItem, usePlayer } from '@sonora/core';
 import { useTheme } from '../theme';
 import { Artwork, T } from './ui';
+import { ToastHost } from './hosts';
 
 /** Mini player above the tab bar: tap/swipe up opens the full player, swipe sideways skips. */
 export function MiniPlayer() {
@@ -13,7 +15,7 @@ export function MiniPlayer() {
   const router = useRouter();
   const item = useCurrentItem();
   const status = usePlayer((s) => s.status);
-  const progress = usePlayer((s) => (s.duration > 0 ? s.position / s.duration : 0));
+  const progress = usePlayer((s) => (s.duration > 0 && !s.queue.items[s.queue.index]?.song.liveStreamUrl ? s.position / s.duration : 0));
   const x = useSharedValue(0);
   const openPlayer = () => router.push('/player');
   const skip = (dir: 1 | -1) => (dir > 0 ? playerStore.getState().next() : playerStore.getState().previous());
@@ -42,7 +44,7 @@ export function MiniPlayer() {
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8 }}>
           <Animated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }, style]}>
-            <Artwork coverArtId={item.song.coverArtId} size={96} style={{ width: 42, height: 42, borderRadius: 6 }} />
+            <Artwork coverArtId={item.song.coverArtId} kind={item.song.liveStreamUrl ? 'radio' : 'song'} size={96} style={{ width: 42, height: 42, borderRadius: 6 }} />
             <View style={{ flex: 1 }}>
               <T numberOfLines={1} style={{ fontWeight: '700', fontSize: 14 }}>{item.song.title}</T>
               <T numberOfLines={1} variant="caption" dim={1}>{item.song.artist}</T>
@@ -57,5 +59,19 @@ export function MiniPlayer() {
         </View>
       </Pressable>
     </GestureDetector>
+  );
+}
+
+/** Mini player and messages at the bottom of screens outside the tabs (album, playlist, mix…); last child of the screen. */
+export function PlayerDock() {
+  const insets = useSafeAreaInsets();
+  const hasItem = Boolean(useCurrentItem());
+  return (
+    <>
+      <View style={{ paddingTop: hasItem ? 6 : 0, paddingBottom: insets.bottom }}>
+        <MiniPlayer />
+      </View>
+      <ToastHost bottom={insets.bottom + (hasItem ? 84 : 24)} />
+    </>
   );
 }

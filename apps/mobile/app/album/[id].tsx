@@ -9,6 +9,7 @@ import { FavoriteToggle } from '../../src/components/FavoriteToggle';
 import { BackButton, TopInset } from '../../src/components/Screen';
 import { ErrorState, RowsSkeleton } from '../../src/components/ui';
 import { useCollectionSheet, useSongSheet } from '../../src/actions';
+import { PlayerDock } from '../../src/components/MiniPlayer';
 
 export default function AlbumScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -46,6 +47,7 @@ export default function AlbumScreen() {
         renderItem={({ item, index }) => <TrackRow song={item} number={item.track ?? index + 1} showArt={false} onPress={() => playerStore.getState().playSongs(a.songs, index, { context })} onMore={() => openSong(item)} />}
         contentContainerStyle={{ paddingBottom: 32 }}
       />
+      <PlayerDock />
     </View>
   );
 }

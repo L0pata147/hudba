@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
-import { Disc3, ListMusic, Music2, Pause, Play, UserRound, CloudOff } from 'lucide-react-native';
+import { Disc3, ListMusic, Music2, RadioTower, Pause, Play, UserRound, CloudOff } from 'lucide-react-native';
 import { describeError, isNavidromeError } from '@sonora/api';
 import { tryGetNavidrome } from '@sonora/core';
 import { useTheme } from '../theme';
@@ -35,7 +35,7 @@ export function Tap({ style, children, scale = 0.97, ...rest }: PressableProps &
   );
 }
 
-const fallbacks = { album: Disc3, artist: UserRound, playlist: ListMusic, song: Music2 };
+const fallbacks = { album: Disc3, artist: UserRound, playlist: ListMusic, song: Music2, radio: RadioTower };
 
 /** Artwork with memory+disk caching (expo-image), placeholder and fade-in. */
 export const Artwork = memo(function Artwork({
@@ -58,7 +58,7 @@ export const Artwork = memo(function Artwork({
   const Icon = fallbacks[kind];
   return (
     <View style={[{ backgroundColor: t.surfaceHover, borderRadius: round ? 999 : 8, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }, style]}>
-      <Icon color={t.textMuted} size={28} strokeWidth={1.5} style={StyleSheet.absoluteFill as never} />
+      <Icon color={t.textMuted} size={size >= 600 ? 88 : size <= 96 ? 22 : 32} strokeWidth={1.5} />
       {src ? <Image source={{ uri: src }} style={StyleSheet.absoluteFill} cachePolicy="memory-disk" transition={200} recyclingKey={src} contentFit="cover" /> : null}
     </View>
   );

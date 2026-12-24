@@ -1,4 +1,5 @@
 export * from './platform';
+export * from './chunked-storage';
 export * from './queue';
 export * from './player';
 export * from './session';

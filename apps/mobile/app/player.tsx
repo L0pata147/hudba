@@ -11,6 +11,7 @@ import { Artwork, Button, PlayButton, T } from '../src/components/ui';
 import { Seekbar } from '../src/components/Seekbar';
 import { FavoriteToggle } from '../src/components/FavoriteToggle';
 import { useSongSheet } from '../src/actions';
+import { ToastHost } from '../src/components/hosts';
 import { useTheme } from '../src/theme';
 import { SleepTimerButton } from '../src/components/SleepTimerButton';
 
@@ -90,7 +91,7 @@ export default function Player() {
                 <LyricsPanel />
               </ScrollView>
             ) : (
-              <Artwork coverArtId={song.coverArtId} size={1000} kind="song" style={{ width: art, height: art, borderRadius: 12 }} />
+              <Artwork coverArtId={song.coverArtId} size={1000} kind={song.liveStreamUrl ? 'radio' : 'song'} style={{ width: art, height: art, borderRadius: 12 }} />
             )}
           </View>
         </GestureDetector>
@@ -132,6 +133,7 @@ export default function Player() {
           </Pressable>
         </View>
       </View>
+      <ToastHost bottom={insets.bottom + 290} />
     </View>
   );
 }

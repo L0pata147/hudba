@@ -45,10 +45,12 @@ export default function Home() {
           {newest.isPending
             ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} style={{ width: '48.5%', height: 56 }} />)
             : quick.map((a) => (
-                <Tap key={a.id} onPress={() => router.push(`/album/${a.id}`)} accessibilityRole="button" accessibilityLabel={a.name} style={{ width: '48.5%', flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.surfaceHover, borderRadius: 6, overflow: 'hidden' }}>
+                <View key={a.id} style={{ width: '48.5%' }}>
+                <Tap onPress={() => router.push(`/album/${a.id}`)} accessibilityRole="button" accessibilityLabel={a.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.surfaceHover, borderRadius: 6, overflow: 'hidden' }}>
                   <Artwork coverArtId={a.coverArtId} size={96} style={{ width: 56, height: 56, borderRadius: 0 }} />
                   <T numberOfLines={2} style={{ flex: 1, fontWeight: '700', fontSize: 13 }}>{a.name}</T>
                 </Tap>
+                </View>
               ))}
         </View>
       </TopInset>

@@ -8,6 +8,7 @@ import { CollectionHeader } from './Collection';
 import { BackButton, TopInset } from './Screen';
 import { EmptyState, ErrorState, RowsSkeleton } from './ui';
 import { useSongSheet } from '../actions';
+import { PlayerDock } from './MiniPlayer';
 
 /**
  * A pushed screen listing songs under a header with play / shuffle: genres,
@@ -64,6 +65,7 @@ export function SongListScreen({
         renderItem={({ item, index }) => <TrackRow song={item} onPress={() => playerStore.getState().playSongs(songs, index, { context })} onMore={() => openSong(item)} />}
         contentContainerStyle={{ paddingBottom: 32 }}
       />
+      <PlayerDock />
     </View>
   );
 }

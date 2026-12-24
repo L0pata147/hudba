@@ -12,6 +12,7 @@ function useRemaining(endsAt: number | null): string | null {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     if (endsAt == null) return;
+    setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, [endsAt]);

@@ -43,7 +43,15 @@ export const downloadsStore = createStore<DownloadsState>()(
           patch(next.songId, { status: 'downloading', progress: 0, error: undefined });
           const url = getNavidrome().media.downloadUrl(next.songId);
           adapter
-            .download(next.song, url, (progress) => patch(next.songId, { progress }), controller.signal)
+            .download(
+              next.song,
+              url,
+              (progress) => {
+                // every update saves the list and redraws it: steps of 5 % are enough
+                if (progress - (get().records[next.songId]?.progress ?? 0) >= 0.05) patch(next.songId, { progress });
+              },
+              controller.signal,
+            )
             .then(({ location, bytes }) => {
               if (!get().records[next.songId]) {
                 void adapter.remove(location);
